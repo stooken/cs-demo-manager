@@ -51,32 +51,55 @@ export function buildPlayersRoundsSequences(options: Options) {
     voiceSteamIds,
     playerVoicesEnabled: settings.playerVoicesEnabled,
   });
-  const playerVoicesEnabled = playersOptions.some((options) => options.isVoiceEnabled);
-
   for (const steamId of steamIds) {
     for (const { startTick, endTick } of getRoundRanges(options, steamId)) {
-      sequences.push({
-        number: firstSequenceNumber + sequences.length,
-        startTick,
-        endTick,
-        showOnlyDeathNotices: settings.showOnlyDeathNotices,
-        deathNoticesDuration: settings.deathNoticesDuration,
-        showXRay: settings.showXRay,
-        showAssists: settings.showAssists,
-        recordAudio: settings.recordAudio,
-        playerVoicesEnabled,
-        playersOptions,
-        playerCameras: [
-          {
-            tick: startTick,
-            playerSteamId: steamId,
-            playerName: match.players.find((player) => player.steamId === steamId)?.name ?? '',
-          },
-        ],
-        cameras: [],
-      });
+      sequences.push(
+        buildPlayerSequence({
+          steamId,
+          startTick,
+          endTick,
+          settings,
+          playersOptions,
+          number: firstSequenceNumber + sequences.length,
+        }),
+      );
     }
   }
 
   return sequences;
+}
+
+type PlayerSequenceOptions = Pick<Sequence, 'number' | 'startTick' | 'endTick' | 'playersOptions'> & {
+  settings: Options['settings'];
+  steamId: string;
+};
+
+export function buildPlayerSequence({
+  steamId,
+  number,
+  startTick,
+  endTick,
+  settings,
+  playersOptions,
+}: PlayerSequenceOptions): Sequence {
+  return {
+    number,
+    startTick,
+    endTick,
+    showOnlyDeathNotices: settings.showOnlyDeathNotices,
+    deathNoticesDuration: settings.deathNoticesDuration,
+    showXRay: settings.showXRay,
+    showAssists: settings.showAssists,
+    recordAudio: settings.recordAudio,
+    playerVoicesEnabled: playersOptions.some((options) => options.isVoiceEnabled),
+    playersOptions,
+    playerCameras: [
+      {
+        tick: startTick,
+        playerSteamId: steamId,
+        playerName: playersOptions.find((player) => player.steamId === steamId)?.playerName ?? '',
+      },
+    ],
+    cameras: [],
+  };
 }

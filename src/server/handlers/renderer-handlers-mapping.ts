@@ -228,6 +228,11 @@ import { updateCameraHandler } from './renderer-process/cameras/update-camera-ha
 import { deleteCameraHandler } from './renderer-process/cameras/delete-camera-handler';
 import { capturePlayerViewHandler } from './renderer-process/counter-strike/capture-player-view-handler';
 import type { CapturePlayerViewPayload } from 'csdm/node/counter-strike/launcher/capture-player-view';
+import type { BestClip } from 'csdm/common/video/sequences/get-best-clips';
+import {
+  fetchPlayerBestClipsHandler,
+  type FetchPlayerBestClipsPayload,
+} from './renderer-process/player/fetch-player-best-clips-handler';
 import { fetchPlayerHeatmapPointsHandler } from './renderer-process/player/fetch-player-heatmap-points-handler';
 import type { RenownAccount } from 'csdm/common/types/renown-account';
 import { addRenownAccountHandler } from './renderer-process/renown/add-renown-account-handler';
@@ -248,6 +253,7 @@ export interface RendererMessageHandlers {
   [RendererClientMessageName.FetchMatchByChecksum]: Handler<string, Match>;
   [RendererClientMessageName.FetchMatchHeatmapPoints]: Handler<MatchHeatmapFilter, Point[]>;
   [RendererClientMessageName.FetchTeamHeatmapPoints]: Handler<TeamHeatmapFilter, Point[]>;
+  [RendererClientMessageName.FetchPlayerBestClips]: Handler<FetchPlayerBestClipsPayload, BestClip[]>;
   [RendererClientMessageName.FetchPlayerHeatmapPoints]: Handler<PlayerHeatmapFilter, Point[]>;
   [RendererClientMessageName.Fetch2DViewerData]: Handler<Fetch2dViewerDataPayload, Fetch2dViewerDataSuccessPayload>;
   [RendererClientMessageName.FetchMapBombDamage]: Handler<FetchMapBombDamagePayload, MapBombDamage | null>;
@@ -379,6 +385,7 @@ export const rendererHandlers: RendererMessageHandlers = {
   [RendererClientMessageName.FetchMatchByChecksum]: fetchMatchByChecksumHandler,
   [RendererClientMessageName.FetchMatchHeatmapPoints]: fetchMatchHeatmapPointsHandler,
   [RendererClientMessageName.FetchTeamHeatmapPoints]: fetchTeamHeatmapPointsHandler,
+  [RendererClientMessageName.FetchPlayerBestClips]: fetchPlayerBestClipsHandler,
   [RendererClientMessageName.FetchPlayerHeatmapPoints]: fetchPlayerHeatmapPointsHandler,
   [RendererClientMessageName.Fetch2DViewerData]: fetch2DViewerDataHandler,
   [RendererClientMessageName.FetchMapBombDamage]: fetchMapBombDamageHandler,

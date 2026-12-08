@@ -2,7 +2,7 @@ import type { SequencePlayerOptions } from 'csdm/common/types/sequence-player-op
 import type { MatchPlayer } from 'csdm/common/types/match-player';
 
 type Options = {
-  players: MatchPlayer[];
+  players: Pick<MatchPlayer, 'steamId' | 'name'>[];
   // Players whose kills must be highlighted in death notices.
   highlightedSteamIds: string[];
   // Players whose voices must be heard. When undefined, it falls back to the "player voices" setting.

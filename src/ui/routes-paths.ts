@@ -19,6 +19,7 @@ export const RoutePath = {
   Players: '/players',
   PlayerCharts: 'charts',
   PlayerRank: 'rank',
+  PlayerBestClips: 'best-clips',
   PlayerMatches: 'matches',
   PlayerMaps: 'maps',
   PlayerHeatmap: 'heatmap',

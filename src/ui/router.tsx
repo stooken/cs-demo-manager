@@ -13,6 +13,7 @@ import { Player } from 'csdm/ui/player/player';
 import { PinnedPlayer } from 'csdm/ui/player/pinned-player';
 import { PlayerOverview } from 'csdm/ui/player/overview/player-overview';
 import { PlayerCharts } from 'csdm/ui/player/charts/player-charts';
+import { PlayerBestClips } from 'csdm/ui/player/best-clips/player-best-clips';
 import { PlayerMatchesTable } from 'csdm/ui/player/matches/player-matches-table';
 import { MatchLoader } from 'csdm/ui/match/match-loader';
 import { MatchOverview } from 'csdm/ui/match/overview/match-overview';
@@ -98,6 +99,7 @@ export const router = createHashRouter(
         <Route path={RoutePath.PlayerMaps} element={<PlayerMaps />} />
         <Route path={RoutePath.PlayerHeatmap} element={<PlayerHeatmap />} />
         <Route path={RoutePath.PlayerRank} element={<PlayerRank />} />
+        <Route path={RoutePath.PlayerBestClips} element={<PlayerBestClips />} />
         <Route path={RoutePath.PlayerMatches} element={<PlayerMatchesTable />} />
       </Route>
       <Route path={RoutePath.Teams} element={<Teams />} />

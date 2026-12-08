@@ -4917,6 +4917,7 @@ msgstr "Watch clutch"
 #: src/ui/match/players/kills-panel.tsx
 #: src/ui/match/rounds/overview/round-entry.tsx
 #: src/ui/match/video/fragmovie-rounds.tsx
+#: src/ui/player/best-clips/clip-card.tsx
 #: src/ui/search/results/result-row.tsx
 msgid "Round {roundNumber}"
 msgstr "Round {roundNumber}"
@@ -6901,6 +6902,7 @@ msgid "Could not open the local Playbook."
 msgstr "Could not open the local Playbook."
 
 #: src/ui/playbook/playbook.tsx
+#: src/ui/player/best-clips/player-best-clips.tsx
 msgid "Retry"
 msgstr "Retry"
 
@@ -7252,6 +7254,147 @@ msgstr "Delete strategy?"
 msgid "Delete strategy"
 msgstr "Delete strategy"
 
+#: src/ui/player/best-clips/clip-card.tsx
+msgid "Exceptional"
+msgstr "Exceptional"
+
+#: src/ui/player/best-clips/clip-card.tsx
+msgid "Great"
+msgstr "Great"
+
+#: src/ui/player/best-clips/clip-card.tsx
+msgid "Strong"
+msgstr "Strong"
+
+#: src/ui/player/best-clips/clip-card.tsx
+msgid "Highlight"
+msgstr "Highlight"
+
+#: src/ui/player/best-clips/clip-card.tsx
+msgid "Could not open the clip. Check the demo location."
+msgstr "Could not open the clip. Check the demo location."
+
+#: src/ui/player/best-clips/clip-card.tsx
+msgid "/100"
+msgstr "/100"
+
+#: src/ui/player/best-clips/clip-card.tsx
+msgid "{kills} kills in {span}s"
+msgstr "{kills} kills in {span}s"
+
+#: src/ui/player/best-clips/clip-card.tsx
+msgid "1 kill"
+msgstr "1 kill"
+
+#: src/ui/player/best-clips/clip-card.tsx
+msgid "{shots, plural, one {# shot} other {# shots}}"
+msgstr "{shots, plural, one {# shot} other {# shots}}"
+
+#: src/ui/player/best-clips/clip-card.tsx
+msgid "{headshots, plural, one {# headshot} other {# headshots}}"
+msgstr "{headshots, plural, one {# headshot} other {# headshots}}"
+
+#: src/ui/player/best-clips/clip-card.tsx
+msgid "Won 1v{clutch}"
+msgstr "Won 1v{clutch}"
+
+#: src/ui/player/best-clips/clip-card.tsx
+msgid "Why this score?"
+msgstr "Why this score?"
+
+#: src/ui/player/best-clips/clip-card.tsx
+msgid "Kills +{killPoints}"
+msgstr "Kills +{killPoints}"
+
+#: src/ui/player/best-clips/clip-card.tsx
+msgid "Pace +{pace}"
+msgstr "Pace +{pace}"
+
+#: src/ui/player/best-clips/clip-card.tsx
+msgid "Headshots +{headshotPoints}"
+msgstr "Headshots +{headshotPoints}"
+
+#: src/ui/player/best-clips/clip-card.tsx
+msgid "Clutch +{clutchPoints}"
+msgstr "Clutch +{clutchPoints}"
+
+#: src/ui/player/best-clips/clip-card.tsx
+msgid "Shot efficiency +{efficiency}"
+msgstr "Shot efficiency +{efficiency}"
+
+#: src/ui/player/best-clips/clip-card.tsx
+msgid "Shot count unavailable"
+msgstr "Shot count unavailable"
+
+#: src/ui/player/best-clips/clip-card.tsx
+msgid "Pace measures time between kills. Shots count from the start of the clip through the last kill. Scores cap at 100."
+msgstr "Pace measures time between kills. Shots count from the start of the clip through the last kill. Scores cap at 100."
+
+#: src/ui/player/best-clips/clip-card.tsx
+msgid "Unsave"
+msgstr "Unsave"
+
+#: src/ui/player/best-clips/clip-card.tsx
+msgid "Save"
+msgstr "Save"
+
+#: src/ui/player/best-clips/clip-card.tsx
+msgid "Watch"
+msgstr "Watch"
+
+#: src/ui/player/best-clips/clip-card.tsx
+msgid "Open video"
+msgstr "Open video"
+
+#: src/ui/player/best-clips/clip-card.tsx
+msgid "Add to video"
+msgstr "Add to video"
+
+#: src/ui/player/best-clips/player-best-clips.tsx
+msgid "Could not save bookmarks on this device."
+msgstr "Could not save bookmarks on this device."
+
+#. placeholder {0}: results.length
+#: src/ui/player/best-clips/player-best-clips.tsx
+msgid "{0, plural, one {# clip} other {# clips}}"
+msgstr "{0, plural, one {# clip} other {# clips}}"
+
+#: src/ui/player/best-clips/player-best-clips.tsx
+msgid "Checking {processed} of {count} matches…"
+msgstr "Checking {processed} of {count} matches…"
+
+#: src/ui/player/best-clips/player-best-clips.tsx
+msgid "Up to three rounds per match. Saved clips are bookmarked on this device."
+msgstr "Up to three rounds per match. Saved clips are bookmarked on this device."
+
+#: src/ui/player/best-clips/player-best-clips.tsx
+msgid "Saved only"
+msgstr "Saved only"
+
+#: src/ui/player/best-clips/player-best-clips.tsx
+msgid "Highest rated"
+msgstr "Highest rated"
+
+#: src/ui/player/best-clips/player-best-clips.tsx
+msgid "Newest matches"
+msgstr "Newest matches"
+
+#: src/ui/player/best-clips/player-best-clips.tsx
+msgid "Some matches could not be checked."
+msgstr "Some matches could not be checked."
+
+#: src/ui/player/best-clips/player-best-clips.tsx
+msgid "No saved clips match these filters."
+msgstr "No saved clips match these filters."
+
+#: src/ui/player/best-clips/player-best-clips.tsx
+msgid "No enemy kills found in these matches."
+msgstr "No enemy kills found in these matches."
+
+#: src/ui/player/best-clips/player-best-clips.tsx
+msgid "Show more clips"
+msgstr "Show more clips"
+
 #: src/ui/player/charts/average-damage-per-round-chart.tsx
 msgctxt "Chart title"
 msgid "Damage Per Round over time"
@@ -7502,6 +7645,11 @@ msgstr "Rank"
 msgctxt "Tab link"
 msgid "Matches"
 msgstr "Matches"
+
+#: src/ui/player/player-tabs.tsx
+msgctxt "Tab link"
+msgid "Best clips"
+msgstr "Best clips"
 
 #: src/ui/player/rank/player-competitive-rank-history.tsx
 msgctxt "Chart title"

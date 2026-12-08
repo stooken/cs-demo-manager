@@ -4916,6 +4916,7 @@ msgstr "Watch clutch"
 
 #: src/ui/match/players/kills-panel.tsx
 #: src/ui/match/rounds/overview/round-entry.tsx
+#: src/ui/match/video/fragmovie-rounds.tsx
 #: src/ui/search/results/result-row.tsx
 msgid "Round {roundNumber}"
 msgstr "Round {roundNumber}"
@@ -5319,6 +5320,30 @@ msgctxt "Checkbox label"
 msgid "Focus camera on player"
 msgstr "Focus camera on player"
 
+#: src/ui/match/video/fragmovie-rounds.tsx
+msgid "No enemy kills found for this player."
+msgstr "No enemy kills found for this player."
+
+#: src/ui/match/video/fragmovie-rounds.tsx
+msgid "Highlights, best first"
+msgstr "Highlights, best first"
+
+#: src/ui/match/video/fragmovie-rounds.tsx
+msgid "{killCount, plural, one {# kill} other {# kills}}"
+msgstr "{killCount, plural, one {# kill} other {# kills}}"
+
+#: src/ui/match/video/fragmovie-rounds.tsx
+msgid "Won 1v{clutchOpponents}"
+msgstr "Won 1v{clutchOpponents}"
+
+#: src/ui/match/video/fragmovie-rounds.tsx
+msgid "{headshotCount, plural, one {# headshot} other {# headshots}}"
+msgstr "{headshotCount, plural, one {# headshot} other {# headshots}}"
+
+#: src/ui/match/video/fragmovie-rounds.tsx
+msgid "Clips follow match order. Won clutches play to the end of the round."
+msgstr "Clips follow match order. Won clutches play to the end of the round."
+
 #: src/ui/match/video/framerate-input.tsx
 msgctxt "Input label"
 msgid "Framerate"
@@ -5345,6 +5370,11 @@ msgid "Round"
 msgstr "Round"
 
 #: src/ui/match/video/generate-player-sequences-button.tsx
+msgctxt "Select option"
+msgid "Fragmovie"
+msgstr "Fragmovie"
+
+#: src/ui/match/video/generate-player-sequences-button.tsx
 msgctxt "Checkbox label"
 msgid "Preserve existing sequences"
 msgstr "Preserve existing sequences"
@@ -5353,6 +5383,16 @@ msgstr "Preserve existing sequences"
 msgctxt "Players filter category"
 msgid "Player voices"
 msgstr "Player voices"
+
+#: src/ui/match/video/generate-player-sequences-button.tsx
+msgctxt "Input label"
+msgid "Seconds before the first kill"
+msgstr "Seconds before the first kill"
+
+#: src/ui/match/video/generate-player-sequences-button.tsx
+msgctxt "Input label"
+msgid "Seconds after the last kill or win"
+msgstr "Seconds after the last kill or win"
 
 #: src/ui/match/video/generate-player-sequences-button.tsx
 msgctxt "Select label"
@@ -5386,6 +5426,11 @@ msgstr "Generate player's sequences"
 msgctxt "Select label"
 msgid "Event"
 msgstr "Event"
+
+#: src/ui/match/video/generate-player-sequences-button.tsx
+msgctxt "Select label"
+msgid "Player"
+msgstr "Player"
 
 #: src/ui/match/video/generate-player-sequences-button.tsx
 msgctxt "Button"

@@ -46,6 +46,7 @@ export const generatePlayersRoundsSequences = createAction<{
   endSecondsAfterEvent: number;
   settings: VideoSettings;
   rounds: number[];
+  fragmovie?: boolean;
   preserveExistingSequences: boolean;
   voiceSteamIds?: string[];
 }>('match/video/sequences/generatePlayersRounds');

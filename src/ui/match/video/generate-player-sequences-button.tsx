@@ -31,9 +31,14 @@ import { Checkbox } from 'csdm/ui/components/inputs/checkbox';
 import { useVideoState } from './use-video-state';
 import { Game } from 'csdm/common/types/counter-strike';
 import { PlayerVoicesCheckbox } from './player-voices-checkbox';
+import { getPlayerHighlights } from 'csdm/common/video/sequences/get-player-highlights';
+import type { PlayerSequencesOptions } from './sequences/player-sequences-options-reducer';
+import { FragmovieRounds } from './fragmovie-rounds';
 
-function getVisibleWeapons(event: PlayerSequenceEvent, steamIds: string[], match: Match) {
-  if (steamIds.length === 0) {
+type SequenceEvent = PlayerSequencesOptions['event'];
+
+function getVisibleWeapons(event: SequenceEvent, steamIds: string[], match: Match) {
+  if (steamIds.length === 0 || event === 'fragmovie' || event === PlayerSequenceEvent.Rounds) {
     return [];
   }
 
@@ -60,7 +65,7 @@ function SelectPlayerDialog() {
       label: player.name,
     };
   });
-  const eventOptions: SelectOption<PlayerSequenceEvent>[] = [
+  const eventOptions: SelectOption<SequenceEvent>[] = [
     {
       value: PlayerSequenceEvent.Kills,
       label: <Trans context="Select option">Kill</Trans>,
@@ -73,15 +78,23 @@ function SelectPlayerDialog() {
       value: PlayerSequenceEvent.Rounds,
       label: <Trans context="Select option">Round</Trans>,
     },
+    {
+      value: 'fragmovie',
+      label: <Trans context="Select option">Fragmovie</Trans>,
+    },
   ];
   const lastOptions = playerSequencesOptionsByDemoFilePath[match.demoFilePath];
   const [selectedSteamIds, setSelectedSteamIds] = useState(
     lastOptions?.steamIds ?? (options.length > 0 ? [options[0].value] : []),
   );
-  const [selectedEvent, setSelectedEvent] = useState<PlayerSequenceEvent>(
-    lastOptions?.event ?? PlayerSequenceEvent.Kills,
+  const [selectedEvent, setSelectedEvent] = useState<SequenceEvent>(lastOptions?.event ?? PlayerSequenceEvent.Kills);
+  const isFragmovie = selectedEvent === 'fragmovie';
+  const [selectedRounds, setSelectedRounds] = useState<number[]>(
+    lastOptions?.event === 'fragmovie' ? [] : (lastOptions?.rounds ?? []),
   );
-  const [selectedRounds, setSelectedRounds] = useState<number[]>(lastOptions?.rounds ?? []);
+  const [highlightRounds, setHighlightRounds] = useState<number[] | undefined>(
+    lastOptions?.event === 'fragmovie' ? lastOptions.rounds : undefined,
+  );
   const visibleWeapons = getVisibleWeapons(selectedEvent, selectedSteamIds, match);
   const [selectedWeapons, setSelectedWeapons] = useState<WeaponName[]>(lastOptions?.weapons ?? visibleWeapons);
   const [perspective, setPerspective] = useState<Perspective>(lastOptions?.perspective ?? Perspective.Player);
@@ -94,10 +107,19 @@ function SelectPlayerDialog() {
   const [voiceSteamIds, setVoiceSteamIds] = useState<string[]>(
     lastOptions?.voiceSteamIds ?? (settings.playerVoicesEnabled ? allSteamIds : []),
   );
-  const hasSelectedPlayers = selectedSteamIds.length > 0;
+  const highlights =
+    isFragmovie && selectedSteamIds.length > 0
+      ? getPlayerHighlights(match, selectedSteamIds[0], startSecondsBeforeEvent, endSecondsAfterEvent)
+      : [];
+  const rounds = isFragmovie
+    ? highlights
+        .filter(({ roundNumber }, index) => highlightRounds?.includes(roundNumber) ?? index === 0)
+        .map(({ roundNumber }) => roundNumber)
+    : selectedRounds;
+  const canConfirm = selectedSteamIds.length > 0 && (!isFragmovie || rounds.length > 0);
 
   const onConfirm = () => {
-    if (!hasSelectedPlayers) {
+    if (!canConfirm) {
       return;
     }
 
@@ -107,7 +129,7 @@ function SelectPlayerDialog() {
         options: {
           event: selectedEvent,
           steamIds: selectedSteamIds,
-          rounds: selectedRounds,
+          rounds,
           perspective,
           weapons: selectedWeapons,
           startSecondsBeforeEvent,
@@ -125,7 +147,7 @@ function SelectPlayerDialog() {
             match,
             perspective,
             steamIds: selectedSteamIds,
-            rounds: selectedRounds,
+            rounds,
             weapons: selectedWeapons,
             settings,
             startSecondsBeforeEvent,
@@ -141,7 +163,7 @@ function SelectPlayerDialog() {
             match,
             perspective,
             steamIds: selectedSteamIds,
-            rounds: selectedRounds,
+            rounds,
             weapons: selectedWeapons,
             settings,
             startSecondsBeforeEvent,
@@ -151,12 +173,14 @@ function SelectPlayerDialog() {
           }),
         );
         break;
+      case 'fragmovie':
       case PlayerSequenceEvent.Rounds:
         dispatch(
           generatePlayersRoundsSequences({
             match,
+            fragmovie: isFragmovie,
             steamIds: selectedSteamIds,
-            rounds: selectedRounds,
+            rounds,
             settings,
             startSecondsBeforeEvent,
             endSecondsAfterEvent,
@@ -201,23 +225,37 @@ function SelectPlayerDialog() {
     );
 
   const renderSelectedEventOptions = () => {
-    if (selectedEvent === PlayerSequenceEvent.Rounds) {
+    if (isFragmovie || selectedEvent === PlayerSequenceEvent.Rounds) {
       return (
         <>
-          <SecondsInput
-            key="round-start-delay"
-            label={<Trans context="Input label">Seconds before the round starts to start the sequence</Trans>}
-            defaultValue={startSecondsBeforeEvent}
-            onChange={setStartSecondsBeforeEvent}
-          />
-          <SecondsInput
-            key="round-end-delay"
-            label={
-              <Trans context="Input label">Seconds after the round ends or the player dies to stop the sequence</Trans>
-            }
-            defaultValue={endSecondsAfterEvent}
-            onChange={setEndSecondsAfterEvent}
-          />
+          <div className={isFragmovie ? 'grid grid-cols-2 gap-x-12' : 'flex flex-col gap-y-12'}>
+            <SecondsInput
+              key="round-start-delay"
+              label={
+                isFragmovie ? (
+                  <Trans context="Input label">Seconds before the first kill</Trans>
+                ) : (
+                  <Trans context="Input label">Seconds before the round starts to start the sequence</Trans>
+                )
+              }
+              defaultValue={startSecondsBeforeEvent}
+              onChange={setStartSecondsBeforeEvent}
+            />
+            <SecondsInput
+              key="round-end-delay"
+              label={
+                isFragmovie ? (
+                  <Trans context="Input label">Seconds after the last kill or win</Trans>
+                ) : (
+                  <Trans context="Input label">
+                    Seconds after the round ends or the player dies to stop the sequence
+                  </Trans>
+                )
+              }
+              defaultValue={endSecondsAfterEvent}
+              onChange={setEndSecondsAfterEvent}
+            />
+          </div>
           {preserveExistingSequencesCheckbox}
         </>
       );
@@ -293,16 +331,6 @@ function SelectPlayerDialog() {
       </DialogHeader>
       <DialogContent>
         <div className="flex w-[512px] flex-col gap-y-12">
-          <PlayersSelect
-            players={match.players}
-            selectedSteamIds={selectedSteamIds}
-            onChange={(steamIds: string[]) => {
-              setSelectedSteamIds(steamIds);
-              const selectedWeapons = getVisibleWeapons(selectedEvent, steamIds, match);
-              setSelectedWeapons(selectedWeapons);
-            }}
-          />
-
           <div className="flex flex-col gap-y-8">
             <Select
               label={<Trans context="Select label">Event</Trans>}
@@ -310,18 +338,59 @@ function SelectPlayerDialog() {
               value={selectedEvent}
               onChange={(event) => {
                 setSelectedEvent(event);
+                if (event === 'fragmovie') {
+                  setSelectedSteamIds(
+                    selectedSteamIds.length > 0 ? selectedSteamIds.slice(0, 1) : allSteamIds.slice(0, 1),
+                  );
+                  setHighlightRounds(undefined);
+                  setPreserveExistingSequences(true);
+                }
                 const selectedWeapons = getVisibleWeapons(event, selectedSteamIds, match);
                 setSelectedWeapons(selectedWeapons);
               }}
             />
           </div>
-          <RoundsSelect rounds={match.rounds} selectedRoundNumbers={selectedRounds} onChange={setSelectedRounds} />
+          {isFragmovie ? (
+            <>
+              <div className="flex flex-col gap-y-8">
+                <Select
+                  label={<Trans context="Select label">Player</Trans>}
+                  options={options}
+                  value={selectedSteamIds[0]}
+                  onChange={(steamId) => {
+                    setSelectedSteamIds([steamId]);
+                    setHighlightRounds(undefined);
+                  }}
+                />
+              </div>
+              <FragmovieRounds
+                key={selectedSteamIds[0]}
+                highlights={highlights}
+                tickrate={match.tickrate}
+                selectedRounds={rounds}
+                onChange={setHighlightRounds}
+              />
+            </>
+          ) : (
+            <>
+              <PlayersSelect
+                players={match.players}
+                selectedSteamIds={selectedSteamIds}
+                onChange={(steamIds: string[]) => {
+                  setSelectedSteamIds(steamIds);
+                  const selectedWeapons = getVisibleWeapons(selectedEvent, steamIds, match);
+                  setSelectedWeapons(selectedWeapons);
+                }}
+              />
+              <RoundsSelect rounds={match.rounds} selectedRoundNumbers={selectedRounds} onChange={setSelectedRounds} />
+            </>
+          )}
           {playerVoicesSelect}
           {renderSelectedEventOptions()}
         </div>
       </DialogContent>
       <DialogFooter>
-        <ConfirmButton onClick={onConfirm} isDisabled={!hasSelectedPlayers} />
+        <ConfirmButton onClick={onConfirm} isDisabled={!canConfirm} />
         <CancelButton onClick={hideDialog} />
       </DialogFooter>
     </Dialog>

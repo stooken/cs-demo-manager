@@ -6,7 +6,7 @@ import { playerSequencesOptionsChanged } from './sequences-actions';
 
 // Last options used in the "Generate player's sequences" dialog, restored the next time it's opened for the same demo.
 export type PlayerSequencesOptions = {
-  event: PlayerSequenceEvent;
+  event: PlayerSequenceEvent | 'fragmovie';
   steamIds: string[];
   rounds: number[];
   perspective: Perspective;

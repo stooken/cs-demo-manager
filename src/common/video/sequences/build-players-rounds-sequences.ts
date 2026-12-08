@@ -2,11 +2,13 @@ import type { Sequence } from 'csdm/common/types/sequence';
 import type { Match } from 'csdm/common/types/match';
 import type { VideoSettings } from 'csdm/node/settings/settings';
 import { buildPlayersOptions } from './build-players-options';
+import { getPlayerHighlights } from './get-player-highlights';
 
 type Options = {
   match: Match;
   steamIds: string[];
   rounds: number[];
+  fragmovie?: boolean;
   startSecondsBeforeEvent: number;
   endSecondsAfterEvent: number;
   settings: Pick<
@@ -18,16 +20,30 @@ type Options = {
   voiceSteamIds?: string[];
 };
 
-export function buildPlayersRoundsSequences({
-  match,
-  steamIds,
-  rounds,
-  startSecondsBeforeEvent,
-  endSecondsAfterEvent,
-  settings,
-  firstSequenceNumber,
-  voiceSteamIds,
-}: Options) {
+function getRoundRanges(options: Options, steamId: string) {
+  const { match, rounds, startSecondsBeforeEvent, endSecondsAfterEvent } = options;
+  if (options.fragmovie) {
+    // The picker ranks the highlights, but the video follows match order.
+    return getPlayerHighlights(match, steamId, startSecondsBeforeEvent, endSecondsAfterEvent)
+      .filter((highlight) => rounds.includes(highlight.roundNumber))
+      .sort((a, b) => a.roundNumber - b.roundNumber);
+  }
+
+  return match.rounds
+    .filter((round) => rounds.length === 0 || rounds.includes(round.number))
+    .map((round) => {
+      const playerDeath = match.kills.find((kill) => {
+        return kill.roundNumber === round.number && kill.victimSteamId === steamId;
+      });
+      return {
+        startTick: round.freezetimeEndTick - match.tickrate * startSecondsBeforeEvent,
+        endTick: (playerDeath?.tick ?? round.endTick) + match.tickrate * endSecondsAfterEvent,
+      };
+    });
+}
+
+export function buildPlayersRoundsSequences(options: Options) {
+  const { match, steamIds, settings, firstSequenceNumber, voiceSteamIds } = options;
   const sequences: Sequence[] = [];
   const playersOptions = buildPlayersOptions({
     players: match.players,
@@ -36,24 +52,13 @@ export function buildPlayersRoundsSequences({
     playerVoicesEnabled: settings.playerVoicesEnabled,
   });
   const playerVoicesEnabled = playersOptions.some((options) => options.isVoiceEnabled);
-  const startSecondsBeforeEventTick = startSecondsBeforeEvent;
-  const endSecondsAfterEventTick = endSecondsAfterEvent;
 
   for (const steamId of steamIds) {
-    for (const round of match.rounds) {
-      if (rounds.length > 0 && !rounds.includes(round.number)) {
-        continue;
-      }
-      const playerDeath = match.kills.find((kill) => {
-        return kill.roundNumber === round.number && kill.victimSteamId === steamId;
-      });
-      const endTick = playerDeath ? playerDeath.tick : round.endTick;
-      const startTick = round.freezetimeEndTick - match.tickrate * startSecondsBeforeEventTick;
-
+    for (const { startTick, endTick } of getRoundRanges(options, steamId)) {
       sequences.push({
         number: firstSequenceNumber + sequences.length,
         startTick,
-        endTick: endTick + match.tickrate * endSecondsAfterEventTick,
+        endTick,
         showOnlyDeathNotices: settings.showOnlyDeathNotices,
         deathNoticesDuration: settings.deathNoticesDuration,
         showXRay: settings.showXRay,
